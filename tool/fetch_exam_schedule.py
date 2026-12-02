@@ -288,6 +288,24 @@ def main() -> None:
     if not sessions:
         sys.exit("일정을 한 건도 받지 못했습니다. 기존 파일을 그대로 둡니다.")
 
+    old = {}
+    if os.path.exists(OUT_PATH):
+        with open(OUT_PATH, encoding="utf-8") as f:
+            old = json.load(f)
+
+    # API가 아직 공개 일정을 일부만 제공해도 기존 회차를 삭제하지 않는다.
+    # 같은 연도·회차를 API에서 받으면 최신 응답이 우선한다.
+    by_round = {
+        (s["year"], s["round"]): s for s in old.get("sessions", [])
+        if s["year"] in years
+    }
+    fetched_by_round = {(s["year"], s["round"]): s for s in sessions}
+    kept = len(by_round.keys() - fetched_by_round.keys())
+    if kept:
+        print(f"  API 응답에 없는 기존 일정 {kept}회차 유지")
+    by_round.update(fetched_by_round)
+    sessions = [by_round[k] for k in sorted(by_round)]
+
     rates = fetch_pass_rates(key, [today.year - 2, today.year - 1, today.year])
 
     payload = {
@@ -299,12 +317,9 @@ def main() -> None:
 
     # 일정이 안 바뀐 날에도 `generated_at` 때문에 파일이 달라지면 매일
     # 의미 없는 커밋이 쌓인다. 날짜를 뺀 알맹이가 같으면 손대지 않는다.
-    if os.path.exists(OUT_PATH):
-        with open(OUT_PATH, encoding="utf-8") as f:
-            old = json.load(f)
-        if {k: v for k, v in old.items() if k != "generated_at"} == payload:
-            print("변경 없음 — 파일 그대로 둡니다.")
-            return
+    if {k: v for k, v in old.items() if k != "generated_at"} == payload:
+        print("변경 없음 — 파일 그대로 둡니다.")
+        return
 
     payload["generated_at"] = today.isoformat()
     os.makedirs(os.path.dirname(OUT_PATH), exist_ok=True)
