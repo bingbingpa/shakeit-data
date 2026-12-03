@@ -40,7 +40,7 @@
     {
       "applied": 809,
       "passed": 477,
-      "rate": 59,
+      "rate": 59.0,
       "round": 2,
       "year": 2025
     },
@@ -54,7 +54,7 @@
     {
       "applied": 819,
       "passed": 442,
-      "rate": 54,
+      "rate": 54.0,
       "round": 4,
       "year": 2025
     }
@@ -91,7 +91,7 @@
       "apply_end": "2026-11-09",
       "apply_start": "2026-10-12",
       "pass_date": "2026-12-11",
-      "practical_end": "2026-12-02",
+      "practical_end": "2026-12-05",
       "practical_start": "2026-11-14",
       "round": 4,
       "year": 2026
